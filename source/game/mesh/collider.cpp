@@ -1,4 +1,5 @@
 #include "collider.h"
+#include <game/world.h>
 
 struct TempMesh
 {
@@ -49,7 +50,12 @@ CMeshCollider::CMeshCollider(std::string filename, b3WorldId world) : CMesh(file
 
 	Free();
 
+	GameUserData* data = new GameUserData;
+	data->objType = OBJTYPE_MESH;
+	data->mesh = this;
+
 	b3BodyDef bodyDef = b3DefaultBodyDef();
+	bodyDef.userData = data;
 	m_BodyId = b3CreateBody(world, &bodyDef);
 
 	b3MeshDef def = {0};
@@ -68,6 +74,7 @@ CMeshCollider::CMeshCollider(std::string filename, b3WorldId world) : CMesh(file
 		printf("mesh created. %d %d\n", def.vertexCount, def.triangleCount);
 
 	b3ShapeDef shapeDef = b3DefaultShapeDef();
+	shapeDef.userData = data;
 	b3CreateMeshShape(m_BodyId, &shapeDef, m_Mesh, b3Vec3_one);
 }
 
@@ -75,6 +82,8 @@ CMeshCollider::~CMeshCollider()
 {
 	if (b3Body_IsValid(m_BodyId))
 	{
+		GameUserData* data = reinterpret_cast<GameUserData*>(b3Body_GetUserData(m_BodyId));
+		delete data;
 		b3DestroyBody(m_BodyId);
 		b3DestroyMesh(m_Mesh);
 	}

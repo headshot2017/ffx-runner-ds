@@ -18,6 +18,8 @@ CEntity::~CEntity()
 {
 	if (b3Body_IsValid(m_BodyId))
 	{
+		GameUserData* data = reinterpret_cast<GameUserData*>(b3Body_GetUserData(m_BodyId));
+		delete data;
 		b3DestroyBody(m_BodyId);
 	}
 }
@@ -40,24 +42,4 @@ void CEntity::SetPos(int x, int y, int z)
 void CEntity::SetFaceAngle(int f)
 {
 	m_FaceAngle = f;
-}
-
-int CEntity::GetX()
-{
-	return m_X;
-}
-
-int CEntity::GetY()
-{
-	return m_Y;
-}
-
-int CEntity::GetZ()
-{
-	return m_Z;
-}
-
-int CEntity::GetFaceAngle()
-{
-	return m_FaceAngle;
 }

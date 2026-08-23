@@ -56,6 +56,24 @@ void CWorld::Update()
 
 	b3World_Step(m_WorldId, timeStep, subStepCount);
 
+	b3ContactEvents contactEvents = b3World_GetContactEvents(m_WorldId);
+	for (int i = 0; i < contactEvents.beginCount; ++i)
+	{
+		b3ContactBeginTouchEvent* beginEvent = contactEvents.beginEvents + i;
+		GameUserData* pDataA = reinterpret_cast<GameUserData*>(b3Shape_GetUserData(beginEvent->shapeIdA));
+		GameUserData* pDataB = reinterpret_cast<GameUserData*>(b3Shape_GetUserData(beginEvent->shapeIdB));
+		if (pDataA->objType == OBJTYPE_ENTITY) pDataA->entity->OnContactStart(pDataB);
+		if (pDataB->objType == OBJTYPE_ENTITY) pDataB->entity->OnContactStart(pDataA);
+	}
+	for (int i = 0; i < contactEvents.endCount; ++i)
+	{
+		b3ContactEndTouchEvent* endEvent = contactEvents.endEvents + i;
+		GameUserData* pDataA = reinterpret_cast<GameUserData*>(b3Shape_GetUserData(endEvent->shapeIdA));
+		GameUserData* pDataB = reinterpret_cast<GameUserData*>(b3Shape_GetUserData(endEvent->shapeIdB));
+		if (pDataA->objType == OBJTYPE_ENTITY) pDataA->entity->OnContactEnd(pDataB);
+		if (pDataB->objType == OBJTYPE_ENTITY) pDataB->entity->OnContactEnd(pDataA);
+	}
+
 	for (CEntity* p = m_pFirstEntity; p;)
 	{
 		while (p && p->m_Destroy)

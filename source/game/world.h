@@ -5,10 +5,27 @@
 
 #include <box3d/box3d.h>
 
+class CMesh;
 class CMeshCollider;
 class CMeshRenderer;
 class CEntity;
 class CCamera;
+
+enum
+{
+	OBJTYPE_ENTITY,
+	OBJTYPE_MESH,
+};
+
+struct GameUserData
+{
+	int objType;
+	union
+	{
+		CEntity* entity;
+		CMesh* mesh;
+	};
+};
 
 class CWorld
 {

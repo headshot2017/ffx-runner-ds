@@ -11,6 +11,8 @@ public:
 
 	static constexpr int TYPE = 1;
 
+	//void OnContactStart(GameUserData* other);
+
 	void CreateBody(b3WorldId worldId);
 	void HandleInput();
 	void Update();

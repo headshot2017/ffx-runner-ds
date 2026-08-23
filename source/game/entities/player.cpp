@@ -12,20 +12,27 @@ CPlayer::CPlayer(CWorld* world, int x, int y, int z) : CCar(world, CPlayer::TYPE
 
 	m_Offset[1] = -0.0084f * SCALE_VERTICES;
 
+	GameUserData* data = new GameUserData;
+	data->objType = OBJTYPE_ENTITY;
+	data->entity = this;
+
 	// player body
 	b3BodyDef bodyDef = b3DefaultBodyDef();
 	bodyDef.type = b3_dynamicBody;
 	bodyDef.position = (b3Vec3){ f32tof(m_X), f32tof(m_Y), f32tof(m_Z) };
+	bodyDef.userData = data;
 	m_BodyId = b3CreateBody(world->GetB3World(), &bodyDef);
 
 	// player shape
 	// to-do: don't hardcode this
 	m_BoxHull = b3MakeBoxHull(0.00285f * SCALE_VERTICES, 0.00222f * SCALE_VERTICES, 0.0055f * SCALE_VERTICES);
 	b3ShapeDef shapeDef = b3DefaultShapeDef();
+	shapeDef.userData = data;
 	//shapeDef.density = 3.0f;
 	shapeDef.baseMaterial.restitution = 0.0f;
 	shapeDef.baseMaterial.friction = 0.3f;
-	b3CreateHullShape(m_BodyId, &shapeDef, &m_BoxHull.base);
+	b3ShapeId shape = b3CreateHullShape(m_BodyId, &shapeDef, &m_BoxHull.base);
+	b3Shape_EnableContactEvents(shape, true);
 
 	// Keep vehicle upright
 	{
@@ -70,7 +77,7 @@ void CPlayer::HandleInput()
 		return;
 	}
 
-	if (!b3Body_IsValid(m_BodyId))
+	if (!b3Body_IsValid(m_BodyId) || !m_Grounded)
 		return;
 
 	int controls[2] = {0};

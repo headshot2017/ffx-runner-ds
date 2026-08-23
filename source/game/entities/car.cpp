@@ -22,6 +22,18 @@ CCar::~CCar()
 	if (m_pModel) delete m_pModel;
 }
 
+void CCar::OnContactStart(GameUserData* other)
+{
+	if (other->objType == OBJTYPE_MESH)
+		m_Grounded = true;
+}
+
+void CCar::OnContactEnd(GameUserData* other)
+{
+	if (other->objType == OBJTYPE_MESH)
+		m_Grounded = false;
+}
+
 void CCar::Update()
 {
 	if (!b3Body_IsValid(m_BodyId))

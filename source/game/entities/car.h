@@ -11,10 +11,15 @@ public:
 	CCar(CWorld* world, int type, int x, int y, int z);
 	~CCar();
 
+	virtual void OnContactStart(GameUserData* other);
+	virtual void OnContactEnd(GameUserData* other);
+
 	virtual void Update();
 	void Render();
 
 protected:
+	bool m_Grounded;
+
 	CMeshRenderer* m_pModel;
 	int m_Offset[3];
 

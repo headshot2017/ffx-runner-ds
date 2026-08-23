@@ -16,16 +16,18 @@ public:
 	int GetType() {return m_Type;}
 	CWorld* GetWorld() {return m_pWorld;}
 
+	virtual void OnContactStart(GameUserData* other) {}
+	virtual void OnContactEnd(GameUserData* other) {}
 	virtual void Update() = 0;
 	virtual void Render() = 0;
 
 	void Destroy();
 	void SetPos(int x, int y, int z);
 	void SetFaceAngle(int f);
-	int GetX();
-	int GetY();
-	int GetZ();
-	int GetFaceAngle();
+	inline int GetX() {return m_X;}
+	inline int GetY() {return m_Y;}
+	inline int GetZ() {return m_Z;}
+	inline int GetFaceAngle() {return m_FaceAngle;}
 
 protected:
 	int m_X;
