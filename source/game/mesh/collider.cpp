@@ -63,7 +63,7 @@ CMeshCollider::CMeshCollider(std::string filename, b3WorldId world) : CMesh(file
 	def.vertexCount    = static_cast<int>(mesh.vertices.size());
 	def.indices        = mesh.indices.data();
 	def.triangleCount  = static_cast<int>(mesh.indices.size() / 3);
-	def.useMedianSplit = false;
+	def.useMedianSplit = true;
 	def.weldVertices   = true;
 	def.weldTolerance  = 0.002f;
 	def.identifyEdges  = true;
