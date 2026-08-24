@@ -5,7 +5,7 @@ Made using [BlocksDS](https://blocksds.skylyrac.net/)
 
 Still W.I.P.
 
-![img](screenshot.png)
+![img1](screenshot.png)
 
 ## Third party libraries
 * [Box3D](https://github.com/erincatto/box3d)
