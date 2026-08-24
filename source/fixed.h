@@ -21,6 +21,12 @@ static inline int32_t mulf32(int32_t a, int32_t b)
     return (int32_t)(result >> 12);
 }
 
+static inline int32_t divf32(int32_t a, int32_t b)
+{
+	float result = f32tof(a) / f32tof(b);
+    return ftof32(result);
+}
+
 static inline int16_t sinLerp(int16_t angle)
 {
 	float angleRad = (angle * (M_PI*2) / DEGREES_IN_CIRCLE);
