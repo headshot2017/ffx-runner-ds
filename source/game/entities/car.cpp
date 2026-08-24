@@ -15,6 +15,8 @@ CCar::CCar(CWorld* world, int type, int x, int y, int z) : CEntity(world, type)
 	m_Y = y;
 	m_Z = z;
 	memset(m_Offset, 0, sizeof(m_Offset));
+	memset(m_Controls, 0, sizeof(m_Controls));
+	m_ControlHandBrake = false;
 }
 
 CCar::~CCar()
@@ -46,8 +48,8 @@ void CCar::Update()
 
 	b3Quat rot = b3Body_GetRotation(m_BodyId);
 	b3Vec3 forward = {0, 0, -1};
-	b3Vec3 faceDir = b3RotateVector( rot, forward );
-	m_FaceAngle = static_cast<int>(-atan2f(faceDir.z, faceDir.x) * (DEGREES_IN_CIRCLE>>1) / B3_PI) - (DEGREES_IN_CIRCLE>>2);
+	m_FaceDir = b3RotateVector( rot, forward );
+	m_FaceAngle = static_cast<int>(-atan2f(m_FaceDir.z, m_FaceDir.x) * (DEGREES_IN_CIRCLE>>1) / B3_PI) - (DEGREES_IN_CIRCLE>>2);
 }
 
 void CCar::Render()

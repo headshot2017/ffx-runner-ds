@@ -19,11 +19,14 @@ public:
 
 protected:
 	bool m_Grounded;
+	int m_Controls[2];
+	bool m_ControlHandBrake;
 
 	CMeshRenderer* m_pModel;
 	int m_Offset[3];
 
 	b3BoxHull m_BoxHull;
+	b3Vec3 m_FaceDir;
 };
 
 #endif // CAR_H_INCLUDED

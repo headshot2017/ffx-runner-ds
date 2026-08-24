@@ -12,6 +12,32 @@ CPlayer::CPlayer(CWorld* world, int x, int y, int z) : CCar(world, CPlayer::TYPE
 
 	m_Offset[1] = -0.0084f * SCALE_VERTICES;
 
+	m_MaxSpeed = itof32(248);
+	m_MaxRetroSpeed = divf32(mulf32(m_MaxSpeed, itof32(2)), itof32(3));
+	m_MinSpeed = 2;
+	m_MaxTurnSpeed = itof32(3);
+	m_AccGain = ftof32(0.02f / SCALE_VERTICES);
+	m_DecGain = ftof32(0.02f / SCALE_VERTICES);
+	m_BrakeGain = ftof32(0.1f / SCALE_VERTICES);
+	m_TurnGain = ftof32(0.2f);
+	m_ReTurnGain = m_TurnGain;
+	m_Grip = ftof32(0.3f);
+	m_CorrectorActivation = 3;
+	m_AntiRevolutionSystem = ftof32(0.2f);
+
+	m_TrackSpeed = m_MaxSpeed;
+	m_TrackGrip = m_Grip;
+
+	m_CurrentSpeed = 0;
+	m_SlideSpeed = 0;
+	m_FallSpeed = 0;
+	m_UpsideDown = 0;
+	m_Corrector = 0;
+	m_Sliding = false;
+	m_BrakesLightOn = false;
+	m_HealthTexture = 0;
+	m_TakenDamageUpsideDown = false;
+
 	GameUserData* data = new GameUserData;
 	data->objType = OBJTYPE_ENTITY;
 	data->entity = this;
@@ -81,33 +107,109 @@ void CPlayer::HandleInput()
 		return;
 
 	int controls[2] = {0};
-	if (keys & CInput::OK)
-	{
-		++controls[0];
-		b3Body_SetLinearVelocity(m_BodyId, b3Vec3{0, 0, -5});
-	}
-	if (keys & CInput::BACK)
-	{
-		--controls[0];
-		b3Body_SetLinearVelocity(m_BodyId, b3Vec3{0, 0, 5});
-	}
-	if (keys & CInput::LEFT)
-	{
-		++controls[1];
-		b3Body_SetLinearVelocity(m_BodyId, b3Vec3{5, 0, 0});
-	}
-	if (keys & CInput::RIGHT)
-	{
-		--controls[1];
-		b3Body_SetLinearVelocity(m_BodyId, b3Vec3{-5, 0, 0});
-	}
-	if (keys & CInput::ACTION)
-	{
-		b3Body_ApplyAngularImpulse(m_BodyId, b3Vec3{0, 0.1f, 0}, true);
-	}
+	if (keys & CInput::OK) ++controls[0];
+	if (keys & CInput::BACK) --controls[0];
+	if (keys & CInput::LEFT) --controls[1];
+	if (keys & CInput::RIGHT) ++controls[1];
+	m_Controls[0] = controls[0];
+	m_Controls[1] = controls[1];
+	m_ControlHandBrake = keys & CInput::ACTION;
 }
 
 void CPlayer::Update()
 {
 	CCar::Update();
+
+	b3Quat rot = b3Body_GetRotation(m_BodyId);
+	b3Vec3 forward = {0, 0, -1};
+	b3Vec3 up = {0, 1, 0};
+	b3Vec3 currentFwd  = b3RotateVector( rot, forward );
+	b3Vec3 currentAxis = b3RotateVector( rot, up );
+	b3Vec3 currentRight = b3Cross(currentFwd, currentAxis);
+
+	b3Vec3 currentVel = b3Body_GetLinearVelocity(m_BodyId);
+	m_CurrentSpeed = ftof32(b3Dot(currentVel, currentFwd));
+	m_SlideSpeed = ftof32(b3Dot(currentVel, currentRight));
+	m_FallSpeed = ftof32(b3Dot(currentVel, currentAxis));
+	int propSpeed = b3MinInt(divf32(abs(m_CurrentSpeed), m_MaxSpeed), itof32(1));
+	b3Vec3 angularVel = b3Body_GetAngularVelocity(m_BodyId);
+	int mass = itof32(30);
+
+	if (m_Grounded)
+	{
+		int turnGain = 0;
+
+		// control handbrake
+		if (m_Controls[0] < 0 && m_CurrentSpeed > 20)
+		{
+			m_Sliding = true;
+			turnGain = mulf32(itof32(25), m_TurnGain);
+		}
+		else
+		{
+			m_Sliding = false;
+			turnGain = m_TurnGain;
+		}
+
+		// If going forward we want to reach our Max Speed
+		if (m_Controls[0] > 0)
+		{
+			int diff = m_MaxSpeed - m_CurrentSpeed;
+			int imp = mulf32(mulf32(mulf32(diff, m_AccGain), mass), m_Grip);
+			//printf("%d %d %d %d - %f\n", diff, m_AccGain, mass, m_Grip, f32tof(imp));
+			b3Body_ApplyLinearImpulseToCenter(m_BodyId, b3MulSV(f32tof(imp), currentFwd), true);
+		}
+
+		// If reversing we reach -Max Speed
+		// Don't do this if holding handbrake button
+		if (m_Controls[0] < 0 && !m_Sliding)
+		{
+			int diff = -m_MaxRetroSpeed - m_CurrentSpeed;
+			int imp = mulf32(mulf32(mulf32(diff, m_DecGain), mass), m_Grip);
+			b3Body_ApplyLinearImpulseToCenter(m_BodyId, b3MulSV(f32tof(imp), currentFwd), true);
+		}
+
+		// If braking we reach 0
+		if (m_ControlHandBrake)
+		{
+		  int imp = mulf32(-m_CurrentSpeed, mulf32(m_BrakeGain, mass));
+		  b3Body_ApplyLinearImpulseToCenter(m_BodyId, b3MulSV(f32tof(imp), currentFwd), true);
+		}
+
+		// Check if we can turn.
+		// We check if the magnitude of our angular velocity is less than our max turn speed
+		// Max Turning speed depends on velocity
+		int mTS = b3MinInt( abs(m_CurrentSpeed), mulf32((itof32(1) - propSpeed), m_MaxTurnSpeed) );
+		bool canTurn = ftof32(b3AbsFloat(b3Dot(angularVel, currentAxis))) < mTS;
+
+		// If we can turn and we're turning left
+		if (canTurn)
+		{
+			if (m_Controls[1] < 0)
+			{
+				// Apply an angular impulse to turn us left
+				int imp = turnGain;
+				if (m_Controls[0] < 0) imp = -imp;
+				b3Body_ApplyAngularImpulse(m_BodyId, b3MulSV(f32tof(imp), currentAxis), true);
+			}
+
+			// If we can turn and we're turning right
+			if (m_Controls[1] > 0)
+			{
+				// Apply an angular impulse to turn us right
+				int imp = -turnGain;
+				if (m_Controls[0] < 0) imp = -imp;
+				b3Body_ApplyAngularImpulse(m_BodyId, b3MulSV(f32tof(imp), currentAxis), true);
+			}
+		}
+
+		// Work out how fast we're sliding left/right
+		// An compensate according to the grip property
+		// We just allow the car to slide if its braking
+		if (!m_ControlHandBrake && !m_Sliding)
+		{
+		  int imp = mulf32(-m_SlideSpeed, mulf32(mass, m_Grip));
+		  b3Body_ApplyLinearImpulseToCenter(m_BodyId, b3MulSV(f32tof(imp), currentRight), true);
+		}
+	}
 }
