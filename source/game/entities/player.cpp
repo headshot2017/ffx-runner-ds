@@ -12,14 +12,14 @@ CPlayer::CPlayer(CWorld* world, int x, int y, int z) : CCar(world, CPlayer::TYPE
 
 	m_Offset[1] = -0.0084f * SCALE_VERTICES;
 
-	m_MaxSpeed = itof32(248);
+	m_MaxSpeed = itof32(8);
 	m_MaxRetroSpeed = divf32(mulf32(m_MaxSpeed, itof32(2)), itof32(3));
 	m_MinSpeed = 2;
-	m_MaxTurnSpeed = itof32(3);
-	m_AccGain = ftof32(0.02f / SCALE_VERTICES);
-	m_DecGain = ftof32(0.02f / SCALE_VERTICES);
-	m_BrakeGain = ftof32(0.1f / SCALE_VERTICES);
-	m_TurnGain = ftof32(0.2f);
+	m_MaxTurnSpeed = ftof32(5.75f);
+	m_AccGain = ftof32(0.02f);
+	m_DecGain = ftof32(0.02f);
+	m_BrakeGain = ftof32(0.07f);
+	m_TurnGain = ftof32(0.15f);
 	m_ReTurnGain = m_TurnGain;
 	m_Grip = ftof32(0.3f);
 	m_CorrectorActivation = 3;
@@ -140,7 +140,7 @@ void CPlayer::Update()
 		int turnGain = 0;
 
 		// control handbrake
-		if (m_Controls[0] < 0 && m_CurrentSpeed > 20)
+		if (m_Controls[0] < 0 && m_CurrentSpeed > divf32(m_MaxSpeed, ftof32(1.6f)))
 		{
 			m_Sliding = true;
 			turnGain = mulf32(itof32(25), m_TurnGain);
