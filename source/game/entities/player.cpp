@@ -139,11 +139,11 @@ void CPlayer::Update()
 	{
 		// respawn car
 		b3Vec3 pos = b3Body_GetPosition(m_BodyId);
-		pos.y += 0.75f;
+		pos.y += 0.5f;
 
 		b3Vec3 axis = {0, -1, 0};
 
-		b3Body_SetTransform(m_BodyId, pos, b3MakeQuatFromAxisAngle(axis, -atan2f(m_FaceDir.z, m_FaceDir.x) - B3_PI/2));
+		b3Body_SetTransform(m_BodyId, pos, b3MakeQuatFromAxisAngle(axis, -b3Atan2(-m_FaceDir.z, m_FaceDir.x) + B3_PI/2));
 		b3Body_SetAngularVelocity(m_BodyId, b3Vec3_zero);
 		b3Body_SetLinearVelocity(m_BodyId, b3Vec3_zero);
 	}
