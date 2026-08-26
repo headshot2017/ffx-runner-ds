@@ -20,13 +20,9 @@ CPlayer::CPlayer(CWorld* world, int x, int y, int z) : CCar(world, CPlayer::TYPE
 	m_DecGain = ftof32(0.02f);
 	m_BrakeGain = ftof32(0.07f);
 	m_TurnGain = ftof32(0.15f);
-	m_ReTurnGain = m_TurnGain;
 	m_Grip = ftof32(0.3f);
-	m_CorrectorActivation = 3;
+	m_CorrectorActivation = 3*30;
 	m_AntiRevolutionSystem = ftof32(0.2f);
-
-	m_TrackSpeed = m_MaxSpeed;
-	m_TrackGrip = m_Grip;
 
 	m_CurrentSpeed = 0;
 	m_SlideSpeed = 0;
@@ -135,15 +131,32 @@ void CPlayer::Update()
 	b3Vec3 angularVel = b3Body_GetAngularVelocity(m_BodyId);
 	int mass = itof32(30);
 
-	if (m_Grounded)
+	// check if car is on its' side or completely flipped
+	float theDot = b3Dot(currentAxis, up);
+	m_UpsideDown = theDot < 0.5f ? m_UpsideDown+1 : 0;
+
+	if (m_UpsideDown >= m_CorrectorActivation)
+	{
+		// respawn car
+		b3Vec3 pos = b3Body_GetPosition(m_BodyId);
+		pos.y += 0.75f;
+
+		b3Vec3 axis = {0, -1, 0};
+
+		b3Body_SetTransform(m_BodyId, pos, b3MakeQuatFromAxisAngle(axis, -atan2f(m_FaceDir.z, m_FaceDir.x) - B3_PI/2));
+		b3Body_SetAngularVelocity(m_BodyId, b3Vec3_zero);
+		b3Body_SetLinearVelocity(m_BodyId, b3Vec3_zero);
+	}
+
+	if (m_Grounded && m_UpsideDown <= 0)
 	{
 		int turnGain = 0;
 
 		// control handbrake
-		if (m_Controls[0] < 0 && m_CurrentSpeed > divf32(m_MaxSpeed, ftof32(1.6f)))
+		if (m_Controls[0] < 0 && m_CurrentSpeed > divf32(m_MaxSpeed, ftof32(3.f)))
 		{
 			m_Sliding = true;
-			turnGain = mulf32(itof32(25), m_TurnGain);
+			turnGain = mulf32(itof32(5), m_TurnGain);
 		}
 		else
 		{
@@ -211,5 +224,16 @@ void CPlayer::Update()
 		  int imp = mulf32(-m_SlideSpeed, mulf32(mass, m_Grip));
 		  b3Body_ApplyLinearImpulseToCenter(m_BodyId, b3MulSV(f32tof(imp), currentRight), true);
 		}
+
+		/*
+		// compensate direction if we haven't already
+		// applied an angular impulse
+		if (!canTurn || !m_Controls[1])
+		{
+			//imp = currentAxis * angularVel.dot(currentAxis) * (-pReTurnGain * mass)
+			int imp = mulf32(ftof32(b3Dot(angularVel, currentAxis)), mulf32(-m_ReTurnGain, mass));
+			b3Body_ApplyAngularImpulse(m_BodyId, b3MulSV(f32tof(imp), currentAxis), true);
+		}
+		*/
 	}
 }

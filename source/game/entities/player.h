@@ -28,13 +28,9 @@ private:
 	int m_DecGain;
 	int m_BrakeGain;
 	int m_TurnGain;
-	int m_ReTurnGain;
 	int m_Grip;
 	int m_CorrectorActivation;
 	int m_AntiRevolutionSystem;
-
-	int m_TrackSpeed;
-	int m_TrackGrip;
 
 	int m_CurrentSpeed;
 	int m_SlideSpeed;
