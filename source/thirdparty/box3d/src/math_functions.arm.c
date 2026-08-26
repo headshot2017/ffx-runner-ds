@@ -169,6 +169,9 @@ bool b3IsValidWorldTransform( b3WorldTransform t )
 // https://stackoverflow.com/questions/46210708/atan2-approximation-with-11bits-in-mantissa-on-x86with-sse2-and-armwith-vfpv4
 float b3Atan2( float y, float x )
 {
+#ifdef __NDS__
+	return f32tofloat(atan2_f32(floattof32(y), floattof32(x)));
+#else
 	// Added check for (0,0) to match atan2f and avoid NaN
 	if ( x == 0.0f && y == 0.0f )
 	{
@@ -207,6 +210,7 @@ float b3Atan2( float y, float x )
 	}
 
 	return r;
+#endif
 }
 
 // Approximate cosine and sine for determinism. In my testing cosf and sinf produced

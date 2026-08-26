@@ -1,7 +1,6 @@
 #include <game/entities/car.h>
 
 #include <string.h>
-#include <math.h>
 
 #include <fixed.h>
 #include <engine/engine.h>
@@ -49,7 +48,7 @@ void CCar::Update()
 	b3Quat rot = b3Body_GetRotation(m_BodyId);
 	b3Vec3 forward = {0, 0, -1};
 	m_FaceDir = b3RotateVector( rot, forward );
-	m_FaceAngle = static_cast<int>(-atan2f(m_FaceDir.z, m_FaceDir.x) * (DEGREES_IN_CIRCLE>>1) / B3_PI) - (DEGREES_IN_CIRCLE>>2);
+	m_FaceAngle = static_cast<int>(-b3Atan2(m_FaceDir.z, m_FaceDir.x) * (DEGREES_IN_CIRCLE>>1) / B3_PI) - (DEGREES_IN_CIRCLE>>2);
 }
 
 void CCar::Render()
