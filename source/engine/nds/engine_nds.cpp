@@ -10,6 +10,7 @@
 
 #include <engine/nds/graphics_nds.h>
 #include <engine/nds/input_nds.h>
+#include <box3d/box3d.h>
 
 static int fps = 0;
 static int irq_frame_count = 0;
@@ -20,9 +21,16 @@ static void handler()
 	irq_frame_count = 0;
 }
 
+static int b3AssertDS( const char* condition, const char* fileName, int lineNumber )
+{
+	__sassert(fileName, lineNumber, condition, "Box3D assert failed");
+	return 0;
+}
+
 void CEngine::Init()
 {
 	defaultExceptionHandler();
+	b3SetAssertFcn(b3AssertDS);
 
 	m_pGraphics = new CGraphics_NDS;
 	m_pInput = new CInput_NDS;
