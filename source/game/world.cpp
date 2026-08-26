@@ -97,8 +97,8 @@ void CWorld::Render()
 	int* camPos = m_pCamera->Pos();
 
 	Engine().Graphics()->PushMatrix();
-	Engine().Graphics()->Translate(camPos[0], camPos[1]+ftof32(0.225f), camPos[2]);
-	Engine().Graphics()->Scale(ftof32(9.3f), itof32(11), ftof32(9.3f));
+	Engine().Graphics()->Translate(camPos[0], camPos[1]+ftof32(0.2f), camPos[2]);
+	Engine().Graphics()->Scale(ftof32(9.3f), itof32(12), ftof32(9.3f));
 	m_pSky->Render();
 	Engine().Graphics()->PopMatrix();
 
