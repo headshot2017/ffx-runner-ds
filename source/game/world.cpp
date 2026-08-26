@@ -11,7 +11,7 @@
 CWorld::CWorld(std::string modelFile, std::string skyFile)
 {
 	b3WorldDef worldDef = b3DefaultWorldDef();
-	worldDef.gravity = (b3Vec3){ 0.0f, -3.5f, 0.0f };
+	worldDef.gravity = (b3Vec3){ 0.0f, -3.2f, 0.0f };
 	worldDef.enableSleep = false;
 	m_WorldId = b3CreateWorld(&worldDef);
 
