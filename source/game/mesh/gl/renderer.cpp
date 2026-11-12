@@ -66,8 +66,8 @@ CMeshRenderer::CMeshRenderer(std::string filename, bool normals) : CMesh(filenam
 		{
 			tinyobj::index_t ind = mesh.indices[j];
 
-			float u = m_pAttrib->texcoords[ind.texcoord_index * 2 + 0];
-			float v = 1 - m_pAttrib->texcoords[ind.texcoord_index * 2 + 1];
+			float u = (ind.texcoord_index != -1) ? m_pAttrib->texcoords[ind.texcoord_index * 2 + 0] : 0;
+			float v = (ind.texcoord_index != -1) ? (1 - m_pAttrib->texcoords[ind.texcoord_index * 2 + 1]) : 0;
 
 			if (theInd >= totalSize)
 				printf("theInd larger than totalSize! %d %d\n", theInd, totalSize);
@@ -77,9 +77,9 @@ CMeshRenderer::CMeshRenderer(std::string filename, bool normals) : CMesh(filenam
 			data->vertices[theInd].z = m_pAttrib->vertices[ind.vertex_index * 3 + 2] / SCALE_VERTICES;
 			if (normals)
 			{
-				data->normal[theInd].x = m_pAttrib->vertices[ind.normal_index * 3 + 0];
-				data->normal[theInd].y = m_pAttrib->vertices[ind.normal_index * 3 + 1];
-				data->normal[theInd].z = m_pAttrib->vertices[ind.normal_index * 3 + 2];
+				data->normal[theInd].x = m_pAttrib->normals[ind.normal_index * 3 + 0];
+				data->normal[theInd].y = m_pAttrib->normals[ind.normal_index * 3 + 1];
+				data->normal[theInd].z = m_pAttrib->normals[ind.normal_index * 3 + 2];
 			}
 			data->uv[theInd].x = u;
 			data->uv[theInd].y = v;
