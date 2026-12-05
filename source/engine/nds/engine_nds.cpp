@@ -29,6 +29,8 @@ static int b3AssertDS( const char* condition, const char* fileName, int lineNumb
 
 void CEngine::Init()
 {
+	reduceHeapSize(32 * 1024);
+
 	defaultExceptionHandler();
 	b3SetAssertFcn(b3AssertDS);
 
